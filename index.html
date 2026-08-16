@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TDS Billing & Invoicing System</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="images.jpeg" alt="TDS Logo" class="brand-logo" />
+            <h2>TDS<span> Management System</span></h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <a class="active" data-view="dashboard" onclick="switchView('dashboard')">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+
+            <div class="nav-label" style="margin-top:10px;">Management</div>
+            <a data-view="rider" onclick="switchView('rider')">
+                <span class="nav-icon">🏍️</span> Order Section
+            </a>
+            <a data-view="shop" onclick="switchView('shop')">
+                <span class="nav-icon">🏪</span> Shop section
+            </a>
+            <a data-view="rides" onclick="switchView('rides')">
+                <span class="nav-icon">🚕</span> Pickup &amp; Drop section
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            🛡️ v2.0 &bull; <strong>TDS</strong> Invoice &bull;
+            <button class="logout-btn" onclick="logoutSystem()">🚪 Logout</button>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content" id="mainContent">
+
+        <div class="topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <button class="hamburger" onclick="toggleSidebar()">
+                    ☰
+                </button>
+                <h1 id="pageTitle">Dashboard <small>overview</small></h1>
+            </div>
+            <div class="date-badge">
+                <span class="date-icon">📅</span>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- ===== VIEW: DASHBOARD ===== -->
+        <div class="view active" id="viewDashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📦</div>
+                    <div class="stat-label">Total Orders (Count)</div>
+                    <div class="stat-value" id="dashTotalOrders">0</div>
+                    <div class="stat-sub">Sum of all rider orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon gold">💰</div>
+                    <div class="stat-label">Total Order Amount</div>
+                    <div class="stat-value" id="dashTotalAmount">Rs0</div>
+                    <div class="stat-sub">Sum of all order values</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">📈</div>
+                    <div class="stat-label">Company Profit</div>
+                    <div class="stat-value" id="dashCompanyProfit">Rs0</div>
+                    <div class="stat-sub">After rider payments</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">🏪</div>
+                    <div class="stat-label">Shop Entries</div>
+                    <div class="stat-value" id="dashShopCount">0</div>
+                    <div class="stat-sub">Total shop records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">🚕</div>
+                    <div class="stat-label">Total Rides</div>
+                    <div class="stat-value" id="dashTotalRides">0</div>
+                    <div class="stat-sub">Pickup &amp; Drop</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== VIEW: RIDER SYSTEM ===== -->
+        <div class="view" id="viewRider">
+            <div class="rider-form">
+                <div class="form-title">
+                    <span class="title-icon">👤</span>
+                    <span id="riderFormTitle">Add New Rider</span>
+                </div>
+                <form id="riderForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="riderName">Rider Name</label>
+                            <input type="text" id="riderName" placeholder="e.g. Arjun Singh" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="orderAmount">Order Amount (Rs)</label>
+                            <input type="number" id="orderAmount" placeholder="e.g. 500" min="0" step="0.01" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="distance">No of Orders</label>
+                            <input type="number" id="distance" placeholder="e.g. 12" min="0" step="1" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="riderPercentage">Rider Percentage (%)</label>
+                            <input type="number" id="riderPercentage" placeholder="e.g. 20" min="0" max="100" step="0.1" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="riderAmount">Rider Amount (auto)</label>
+                            <input type="text" id="riderAmount" readonly value="Rs 0.00" />
+                        </div>
+                        <div class="form-group">
+                            <label for="totalAmount">Company Profit (auto)</label>
+                            <input type="text" id="totalAmount" readonly value="Rs 0.00" />
+                        </div>
+                    </div>
+                    <div class="form-actions" style="margin-top:20px;">
+                        <button type="submit" class="btn btn-primary" id="formSubmitBtn">
+                            💾 Add Rider
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="resetForm()">
+                            ↩️ Reset
+                        </button>
+                        <input type="hidden" id="editId" value="" />
+                    </div>
+                </form>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>🏍️ All Riders</h3>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <span class="badge-count" id="riderCountBadge">0 riders</span>
+                        <button class="export-btn" onclick="exportToExcel()">
+                            📊 Export to Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Rider</th>
+                                <th>Order Amt (Rs)</th>
+                                <th>No of Orders</th>
+                                <th>Rider %</th>
+                                <th>Rider Amt (Rs)</th>
+                                <th>Company Profit (Rs)</th>
+                                <th style="text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="riderTableBody">
+                            <tr><td colspan="8" class="empty-state"><span class="empty-icon">🚫</span><p>No riders added yet</p></td></tr>
+                        </tbody>
+                        <tfoot id="riderTableFoot" style="display:none;">
+                            <tr class="summary-row">
+                                <td colspan="5" style="text-align:right;font-weight:600;">TOTALS</td>
+                                <td id="sumRiderAmt">Rs0.00</td>
+                                <td id="sumTotalAmt">Rs0.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== VIEW: SHOP SYSTEM ===== -->
+        <div class="view" id="viewShop">
+            <div class="shop-container">
+                <div class="shop-stats-grid" id="shopStatsGrid">
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">🏪</span>
+                        <div class="shop-stat-value" id="shopTotalEntries">0</div>
+                        <div class="shop-stat-label">Total Entries</div>
+                    </div>
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">💰</span>
+                        <div class="shop-stat-value" id="shopTotalRevenue">Rs0</div>
+                        <div class="shop-stat-label">Total Revenue</div>
+                    </div>
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">🏷️</span>
+                        <div class="shop-stat-value" id="shopTotalDiscount">Rs0</div>
+                        <div class="shop-stat-label">Total Discount</div>
+                    </div>
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">📦</span>
+                        <div class="shop-stat-value" id="shopUniqueShops">0</div>
+                        <div class="shop-stat-label">Unique Shops</div>
+                    </div>
+                </div>
+
+                <div class="rider-form">
+                    <div class="form-title">
+                        <span class="title-icon">🏪</span>
+                        <span id="shopFormTitle">Add New Shop Entry</span>
+                    </div>
+                    <form id="shopForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="shopName">Shop Name</label>
+                                <input type="text" id="shopName" placeholder="e.g. Krishna Mart" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="productCategory">Product Category</label>
+                                <select id="productCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Fruits">🍎 Fruits</option>
+                                    <option value="Vegetables">🥬 Vegetables</option>
+                                    <option value="Groceries">🛒 Groceries</option>
+                                    <option value="Cosmetics">💄 Cosmetics</option>
+                                    <option value="Medicines">💊 Medicines</option>
+                                    <option value="Juices">🧃 Juices</option>
+                                    <option value="Ice Cream">🍦 Ice Cream</option>
+                                    <option value="Kabab/Meat">🍖 Kabab/Meat</option>
+                                    <option value="Fish">🐟 Fish</option>
+                                    <option value="Meals">🍛 Meals</option>
+                                    <option value="Dry Fruits">🥥 Dry Fruits</option>
+                                    <option value="other">others</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="productPrice">Product Price (Rs)</label>
+                                <input type="number" id="productPrice" placeholder="e.g. 250" min="0" step="0.01" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="discountPercentage">Discount (%)</label>
+                                <input type="number" id="discountPercentage" placeholder="e.g. 10" min="0" max="100" step="0.1" value="0" />
+                            </div>
+                            <div class="form-group">
+                                <label for="discountAmount">Discount Amount (auto)</label>
+                                <input type="text" id="discountAmount" readonly value="Rs 0.00" />
+                            </div>
+                            <div class="form-group">
+                                <label for="finalTotal">Final Total (auto)</label>
+                                <input type="text" id="finalTotal" readonly value="Rs 0.00" />
+                            </div>
+                        </div>
+                        <div class="form-actions" style="margin-top:20px;">
+                            <button type="submit" class="btn btn-primary" id="shopSubmitBtn">
+                                💾 Add Entry
+                            </button>
+                            <button type="button" class="btn btn-outline" onclick="resetShopForm()">
+                                ↩️ Reset
+                            </button>
+                            <input type="hidden" id="shopEditId" value="" />
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📋 All Shop Entries</h3>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <span class="badge-count" id="shopCountBadge">0 entries</span>
+                            <button class="shop-export-btn" onclick="exportShopToExcel()">
+                                📊 Export
+                            </button>
+                            <button class="clear-btn" onclick="clearAllShop()">
+                                🗑️ Clear All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Shop</th>
+                                    <th>Category</th>
+                                    <th>Price (Rs)</th>
+                                    <th>Disc %</th>
+                                    <th>Disc Amt (Rs)</th>
+                                    <th>Final (Rs)</th>
+                                    <th>Date</th>
+                                    <th style="text-align:center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shopTableBody">
+                                <tr><td colspan="9" class="empty-state"><span class="empty-icon">🚫</span><p>No shop entries yet</p></td></tr>
+                            </tbody>
+                            <tfoot id="shopTableFoot" style="display:none;">
+                                <tr class="summary-row">
+                                    <td colspan="5" style="text-align:right;font-weight:600;">TOTALS</td>
+                                    <td id="shopSumDiscount">Rs0.00</td>
+                                    <td id="shopSumFinal">Rs0.00</td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ===== REPORT SECTION ===== -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📊 Reports</h3>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <span class="badge-count" id="reportPeriodBadge">Daily</span>
+                            <button class="report-export-btn" onclick="exportReportToExcel()">
+                                📊 Export Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="report-tabs">
+                        <button class="report-tab active" data-period="daily" onclick="switchReport('daily')">
+                            ☀️ Daily
+                        </button>
+                        <button class="report-tab" data-period="weekly" onclick="switchReport('weekly')">
+                            📅 Weekly
+                        </button>
+                        <button class="report-tab" data-period="monthly" onclick="switchReport('monthly')">
+                            📅 Monthly
+                        </button>
+                    </div>
+                    <div class="report-summary-grid" id="reportSummaryGrid">
+                        <div class="report-summary-item">
+                            <div class="rs-label">Entries</div>
+                            <div class="rs-value" id="reportEntries">0</div>
+                        </div>
+                        <div class="report-summary-item">
+                            <div class="rs-label">Total Revenue</div>
+                            <div class="rs-value" id="reportRevenue">Rs0</div>
+                        </div>
+                        <div class="report-summary-item">
+                            <div class="rs-label">Total Discount</div>
+                            <div class="rs-value" id="reportDiscount">Rs0</div>
+                        </div>
+                        <div class="report-summary-item">
+                            <div class="rs-label">Net Total</div>
+                            <div class="rs-value" id="reportNet">Rs0</div>
+                        </div>
+                        <div class="report-summary-item">
+                            <div class="rs-label">Unique Shops</div>
+                            <div class="rs-value" id="reportUniqueShops">0</div>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Shop</th>
+                                    <th>Category</th>
+                                    <th>Price (Rs)</th>
+                                    <th>Disc %</th>
+                                    <th>Disc Amt (Rs)</th>
+                                    <th>Final (Rs)</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <tr><td colspan="8" class="empty-state"><span class="empty-icon">📊</span><p>No data for this period</p></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== VIEW: RIDES ===== -->
+        <div class="view" id="viewRides">
+            <div class="shop-container">
+                <div class="shop-stats-grid" id="ridesStatsGrid">
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">🚗</span>
+                        <div class="shop-stat-value" id="ridesTotal">0</div>
+                        <div class="shop-stat-label">Total Rides</div>
+                    </div>
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">💰</span>
+                        <div class="shop-stat-value" id="ridesTotalFare">Rs0</div>
+                        <div class="shop-stat-label">Total Rides Amount</div>
+                    </div>
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">🧾</span>
+                        <div class="shop-stat-value" id="ridesTotalRiderAmt">Rs0</div>
+                        <div class="shop-stat-label">Total Rider Amount</div>
+                    </div>
+                    <div class="shop-stat-card">
+                        <span class="shop-stat-icon">📈</span>
+                        <div class="shop-stat-value" id="ridesTotalProfit">Rs0</div>
+                        <div class="shop-stat-label">Total Profit</div>
+                    </div>
+                </div>
+
+                <div class="rider-form">
+                    <div class="form-title">
+                        <span class="title-icon">🚕</span>
+                        <span id="ridesFormTitle">Add New Ride</span>
+                    </div>
+                    <form id="ridesForm">
+                        <div class="form-grid form-grid-3">
+                            <div class="form-group">
+                                <label for="rideTypeSelect">Select Ride Type</label>
+                                <select id="rideTypeSelect" required>
+                                    <option value="">— Select Ride Type —</option>
+                                    <option value="Bike">🏍️ Bike</option>
+                                    <option value="Rickshaw">🛺 Rickshaw</option>
+                                    <option value="Car">🚗 Car</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rideCustomerName">Customer Name</label>
+                                <input type="text" id="rideCustomerName" placeholder="e.g. Priya Sharma" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="ridePickup">Pickup Area</label>
+                                <input type="text" id="ridePickup" placeholder="e.g. MG Road" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="rideDrop">Drop Area</label>
+                                <input type="text" id="rideDrop" placeholder="e.g. City Center" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="rideDistance">Distance (km)</label>
+                                <input type="number" id="rideDistance" placeholder="e.g. 5.5" min="0" step="0.1" value="0" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="rideTotalAmount">Total Amount (Rs)</label>
+                                <input type="number" id="rideTotalAmount" placeholder="e.g. 500" min="0" step="0.01" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="rideRiderPercent">Rider Percentage (%)</label>
+                                <input type="number" id="rideRiderPercent" placeholder="e.g. 20" min="0" max="100" step="0.1" value="0" />
+                            </div>
+                            <div class="form-group">
+                                <label for="rideRiderAmt">Rider Amount (auto)</label>
+                                <input type="text" id="rideRiderAmt" readonly value="Rs 0.00" />
+                            </div>
+                            <div class="form-group">
+                                <label for="rideStatus">Status</label>
+                                <select id="rideStatus">
+                                    <option value="Completed">✅ Completed</option>
+                                    <option value="Cancelled">❌ Cancelled</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rideDateTime">Date &amp; Time</label>
+                                <input type="datetime-local" id="rideDateTime" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="rideDriver">Driver Name (optional)</label>
+                                <input type="text" id="rideDriver" placeholder="e.g. Ravi Kumar" />
+                            </div>
+                        </div>
+                        <div class="form-actions" style="margin-top:20px;">
+                            <button type="submit" class="btn btn-primary" id="ridesSubmitBtn">
+                                💾 Add Ride
+                            </button>
+                            <button type="button" class="btn btn-outline" onclick="resetRidesForm()">
+                                ↩️ Reset
+                            </button>
+                            <input type="hidden" id="ridesEditId" value="" />
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📋 All Rides <span style="font-weight:400;font-size:14px;color:#7a8baa;margin-left:8px;">(Completed &amp; Cancelled)</span></h3>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <span class="badge-count" id="ridesCountBadge">0 rides</span>
+                            <button class="shop-export-btn" onclick="exportRidesToExcel()">
+                                📊 Export
+                            </button>
+                            <button class="clear-btn" onclick="clearAllRides()">
+                                🗑️ Clear All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Ride Type</th>
+                                    <th>Customer</th>
+                                    <th>Pickup</th>
+                                    <th>Drop</th>
+                                    <th>Dist (km)</th>
+                                    <th>Total (Rs)</th>
+                                    <th>Rider %</th>
+                                    <th>Rider Amt (Rs)</th>
+                                    <th>Status</th>
+                                    <th>Date/Time</th>
+                                    <th style="text-align:center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ridesTableBody">
+                                <tr><td colspan="12" class="empty-state"><span class="empty-icon">🚕</span><p>No rides added yet</p></td></tr>
+                            </tbody>
+                            <tfoot id="ridesTableFoot" style="display:none;">
+                                <tr class="summary-row">
+                                    <td colspan="6" style="text-align:right;font-weight:600;">TOTALS</td>
+                                    <td id="ridesSumTotal">Rs0.00</td>
+                                    <td></td>
+                                    <td id="ridesSumRiderAmt">Rs0.00</td>
+                                    <td colspan="3"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="toast" id="toast"><span class="toast-icon">✅</span> <span id="toastMsg">Done!</span></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
